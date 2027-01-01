@@ -119,8 +119,8 @@ function renderBadge(text, extraClass = '') {
 function renderPostListItem(post) {
   return `
     <article>
-      <a href="${escapeHtml(post.urlPath)}" class="group flex items-baseline gap-4 py-4 no-underline">
-        <h2 class="min-w-0 flex-1 font-title text-base font-semibold tracking-tight text-[var(--fg)] group-hover:opacity-70">
+      <a href="${escapeHtml(post.urlPath)}" class="group flex items-baseline gap-4 no-underline">
+        <h2 class="min-w-0 flex-1 text-base leading-[var(--leading)] font-normal text-[var(--fg)] underline decoration-[var(--border-strong)] underline-offset-[3px] group-hover:decoration-[var(--fg)]">
           ${escapeHtml(post.title)}
         </h2>
         ${post.draft ? renderBadge('DRAFT', 'meta-pill-draft') : ''}
@@ -133,19 +133,19 @@ function renderPostListItem(post) {
 export function renderHomePage({ posts, cssFiles, jsFiles }) {
   const listHtml = posts.length
     ? posts.map(renderPostListItem).join('')
-    : '<p class="m-0 text-base text-[var(--fg-muted)]">No published posts yet.</p>';
+    : '<p class="m-0 text-base text-[var(--fg)]">No published posts yet.</p>';
 
   const bodyHtml = `
-    <section class="max-w-2xl pb-4">
-      <h1 class="font-title text-[clamp(1.5rem,3vw,1.9rem)] leading-tight font-semibold tracking-[-0.04em] text-[var(--fg)]">
+    <section class="max-w-2xl">
+      <h1 class="font-title text-[clamp(1.5rem,3vw,1.9rem)] leading-[1.15] font-semibold tracking-[-0.04em] text-[var(--fg)]">
         Research &amp; Write-ups
       </h1>
-      <p class="mt-4 font-title text-base leading-relaxed text-[var(--fg-muted)]">
+      <p class="mt-4 text-base leading-[var(--leading)] text-[var(--fg)]">
         ${escapeHtml(siteConfig.description)}
       </p>
     </section>
 
-    <div class="max-w-2xl">
+    <div class="mt-4 grid max-w-2xl gap-4">
       ${listHtml}
     </div>
   `;
