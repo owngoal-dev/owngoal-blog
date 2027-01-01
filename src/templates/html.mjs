@@ -20,9 +20,9 @@ export function formatDisplayDate(isoDate) {
   }).format(date);
 }
 
-function renderHeader() {
+function renderHeader({ showBlogLink }) {
   return `
-    <header class="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-6 py-6">
+    <header class="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-6 py-8">
       <a
         href="/"
         class="flex items-center gap-2 text-sm font-semibold tracking-tight text-[var(--fg)] no-underline hover:opacity-75"
@@ -31,10 +31,10 @@ function renderHeader() {
         <img src="/favicon.svg" alt="" width="18" height="18" class="brand-mark h-[18px] w-[18px]" />
         <span>${escapeHtml(siteConfig.name)}</span>
       </a>
-      <nav aria-label="Primary" class="flex items-center gap-4 text-[13px] text-[var(--fg-faint)] sm:gap-5">
+      <nav aria-label="Primary" class="flex items-center gap-4 text-sm text-[var(--fg-faint)]">
+        ${showBlogLink ? '<a class="no-underline hover:text-[var(--fg)]" href="/">Blog</a>' : ''}
         <a class="no-underline hover:text-[var(--fg)]" href="${escapeHtml(siteConfig.mainSiteUrl)}" target="_blank" rel="noreferrer noopener">Studio</a>
         <a class="no-underline hover:text-[var(--fg)]" href="${escapeHtml(siteConfig.githubUrl)}" target="_blank" rel="noreferrer noopener">GitHub</a>
-        <a class="hidden no-underline hover:text-[var(--fg)] sm:inline" href="${escapeHtml(siteConfig.discordUrl)}" target="_blank" rel="noreferrer noopener">Discord</a>
       </nav>
     </header>
   `;
@@ -49,6 +49,7 @@ export function renderDocument({
   publishedTime = null,
   modifiedTime = null,
   noindex = false,
+  showBlogLink = false,
   cssFiles = [],
   jsFiles = [],
   bodyHtml = '',
@@ -101,8 +102,8 @@ export function renderDocument({
   </head>
   <body class="min-h-dvh bg-[var(--bg)] font-sans text-[var(--fg)] antialiased">
     <a class="skip-link" href="#main">Skip to content</a>
-    ${renderHeader()}
-    <main id="main" class="mx-auto w-full max-w-4xl px-6 pb-20">
+    ${renderHeader({ showBlogLink })}
+    <main id="main" class="mx-auto w-full max-w-4xl px-6 pb-8">
       ${bodyHtml}
     </main>
     ${jsTags}
@@ -117,19 +118,13 @@ function renderBadge(text, extraClass = '') {
 
 function renderPostListItem(post) {
   return `
-    <article class="border-t border-[var(--border-subtle)] py-6 first:border-t-0 first:pt-0">
-      <a href="${escapeHtml(post.urlPath)}" class="group block no-underline">
-        <div class="flex flex-wrap items-center gap-2.5 text-xs text-[var(--fg-faint)]">
-          ${post.draft ? renderBadge('DRAFT', 'meta-pill-draft') : ''}
-          <time datetime="${escapeHtml(post.date)}">${escapeHtml(formatDisplayDate(post.date))}</time>
-          ${post.target ? renderBadge(post.target) : ''}
-        </div>
-        <h2 class="mt-2 text-[1.05rem] font-semibold tracking-tight text-[var(--fg)] group-hover:opacity-70">
+    <article>
+      <a href="${escapeHtml(post.urlPath)}" class="group flex items-baseline gap-4 py-4 no-underline">
+        <h2 class="min-w-0 flex-1 font-mono text-base font-semibold tracking-tight text-[var(--fg)] group-hover:opacity-70">
           ${escapeHtml(post.title)}
         </h2>
-        <p class="mt-1.5 text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
-          ${escapeHtml(post.summary)}
-        </p>
+        ${post.draft ? renderBadge('DRAFT', 'meta-pill-draft') : ''}
+        <span aria-hidden="true" class="text-[var(--fg-faint)] group-hover:text-[var(--fg)]">&rarr;</span>
       </a>
     </article>
   `;
@@ -138,19 +133,19 @@ function renderPostListItem(post) {
 export function renderHomePage({ posts, cssFiles, jsFiles }) {
   const listHtml = posts.length
     ? posts.map(renderPostListItem).join('')
-    : '<p class="m-0 text-sm text-[var(--fg-muted)]">No published posts yet.</p>';
+    : '<p class="m-0 text-base text-[var(--fg-muted)]">No published posts yet.</p>';
 
   const bodyHtml = `
-    <section class="max-w-2xl pt-10 pb-10 sm:pt-14 sm:pb-12">
-      <h1 class="text-[clamp(1.5rem,3vw,1.9rem)] leading-tight font-semibold tracking-[-0.04em] text-[var(--fg)]">
+    <section class="max-w-2xl pb-4">
+      <h1 class="font-mono text-[clamp(1.5rem,3vw,1.9rem)] leading-tight font-semibold tracking-[-0.04em] text-[var(--fg)]">
         Research &amp; Write-ups
       </h1>
-      <p class="mt-2.5 text-[0.88rem] leading-relaxed text-[var(--fg-muted)]">
+      <p class="mt-4 font-mono text-base leading-relaxed text-[var(--fg-muted)]">
         ${escapeHtml(siteConfig.description)}
       </p>
     </section>
 
-    <div class="max-w-2xl border-t border-[var(--border-subtle)] pt-6">
+    <div class="max-w-2xl">
       ${listHtml}
     </div>
   `;
@@ -165,60 +160,11 @@ export function renderHomePage({ posts, cssFiles, jsFiles }) {
   });
 }
 
-function renderTocItems(toc) {
-  return toc
-    .map(
-      (item) => `
-      <li class="${item.depth === 3 ? 'pl-3' : ''}">
-        <a
-          href="#${escapeHtml(item.id)}"
-          data-toc-link="${escapeHtml(item.id)}"
-          class="toc-link block py-1 text-[12.5px] leading-snug text-[var(--fg-faint)] no-underline hover:text-[var(--fg)]"
-        >
-          ${escapeHtml(item.text)}
-        </a>
-      </li>
-    `
-    )
-    .join('');
-}
-
 export function renderPostPage({ post, prevPost, nextPost, cssFiles, jsFiles }) {
-  const hasToc = post.toc.length >= 2;
-  const tocItemsHtml = hasToc ? renderTocItems(post.toc) : '';
-
-  const mobileToc = hasToc
-    ? `
-      <details class="mt-5 border-t border-[var(--border-subtle)] pt-4 lg:hidden">
-        <summary class="cursor-pointer text-xs font-semibold text-[var(--fg-muted)]">
-          On this page
-        </summary>
-        <nav aria-label="Table of contents" class="mt-2">
-          <ul class="m-0 list-none p-0">${tocItemsHtml}</ul>
-        </nav>
-      </details>
-    `
-    : '';
-
-  const desktopToc = hasToc
-    ? `
-      <aside class="hidden lg:block" aria-label="Table of contents">
-        <div class="sticky top-8 border-l border-[var(--border-subtle)] pl-4">
-          <p class="m-0 text-[11px] font-semibold tracking-wider text-[var(--fg-faint)] uppercase">
-            On this page
-          </p>
-          <nav class="mt-2.5">
-            <ul class="m-0 list-none p-0">${tocItemsHtml}</ul>
-          </nav>
-        </div>
-      </aside>
-    `
-    : '';
-
   const postNav =
     prevPost || nextPost
       ? `
-        <nav class="mt-14 flex flex-col justify-between gap-4 border-t border-[var(--border-subtle)] pt-6 text-sm sm:flex-row" aria-label="Adjacent posts">
+        <nav class="mt-8 flex flex-col justify-between gap-4 text-base sm:flex-row" aria-label="Adjacent posts">
           ${
             nextPost
               ? `<a href="${escapeHtml(nextPost.urlPath)}" class="text-[var(--fg-muted)] no-underline hover:text-[var(--fg)]">&larr; ${escapeHtml(nextPost.title)}</a>`
@@ -234,48 +180,32 @@ export function renderPostPage({ post, prevPost, nextPost, cssFiles, jsFiles }) 
       : '';
 
   const bodyHtml = `
-    <div class="pt-6 sm:pt-10">
-      <div class="${hasToc ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_13rem] lg:gap-12' : 'max-w-2xl'}">
+    <div>
+      <div class="max-w-2xl">
         <article class="min-w-0">
-          <a
-            href="/"
-            class="inline-flex items-center gap-1.5 text-xs text-[var(--fg-faint)] no-underline hover:text-[var(--fg)]"
-          >
-            <span aria-hidden="true">&larr;</span>
-            <span>All posts</span>
-          </a>
-
-          <header class="mt-6 border-b border-[var(--border-subtle)] pb-7">
-            <div class="flex flex-wrap items-center gap-2.5 text-xs text-[var(--fg-faint)]">
-              ${post.draft ? renderBadge('DRAFT', 'meta-pill-draft') : ''}
-              <time datetime="${escapeHtml(post.date)}">${escapeHtml(formatDisplayDate(post.date))}</time>
-              ${
-                post.updated && post.updated !== post.date
-                  ? `<span aria-hidden="true">&middot;</span><span>Updated ${escapeHtml(formatDisplayDate(post.updated))}</span>`
-                  : ''
-              }
-              ${post.target ? renderBadge(post.target) : ''}
-            </div>
-
-            <h1 class="mt-3.5 text-[clamp(1.5rem,3.2vw,2rem)] leading-[1.2] font-semibold tracking-[-0.04em] text-balance text-[var(--fg)]">
+          <header>
+            <h1 class="font-mono text-[clamp(1.5rem,3.2vw,2rem)] leading-[1.2] font-semibold tracking-[-0.04em] text-balance text-[var(--fg)]">
               ${escapeHtml(post.title)}
             </h1>
-
-            <p class="mt-3 text-[0.9rem] leading-relaxed text-[var(--fg-muted)]">
-              ${escapeHtml(post.summary)}
-            </p>
-
-            ${mobileToc}
           </header>
 
-          <div class="prose mt-9">
+          <div class="prose mt-8">
             ${post.html}
+          </div>
+
+          <div class="mt-8 flex flex-wrap items-center gap-2.5 text-sm text-[var(--fg-faint)]">
+            ${post.draft ? renderBadge('DRAFT', 'meta-pill-draft') : ''}
+            <time datetime="${escapeHtml(post.date)}">${escapeHtml(formatDisplayDate(post.date))}</time>
+            ${
+              post.updated && post.updated !== post.date
+                ? `<span>Updated ${escapeHtml(formatDisplayDate(post.updated))}</span>`
+                : ''
+            }
+            ${post.target ? renderBadge(post.target) : ''}
           </div>
 
           ${postNav}
         </article>
-
-        ${desktopToc}
       </div>
     </div>
 
@@ -297,6 +227,7 @@ export function renderPostPage({ post, prevPost, nextPost, cssFiles, jsFiles }) 
     publishedTime: post.date,
     modifiedTime: post.updated || post.date,
     noindex: post.draft,
+    showBlogLink: true,
     cssFiles,
     jsFiles,
     bodyHtml,
@@ -305,13 +236,13 @@ export function renderPostPage({ post, prevPost, nextPost, cssFiles, jsFiles }) 
 
 export function renderNotFoundPage({ cssFiles, jsFiles }) {
   const bodyHtml = `
-    <section class="py-20">
-      <p class="m-0 text-xs text-[var(--fg-faint)]">404</p>
-      <h1 class="mt-2 text-xl font-semibold tracking-tight text-[var(--fg)]">Page not found</h1>
-      <p class="mt-2 text-sm text-[var(--fg-muted)]">
+    <section>
+      <p class="m-0 text-sm text-[var(--fg-faint)]">404</p>
+      <h1 class="mt-4 text-xl font-semibold tracking-tight text-[var(--fg)]">Page not found</h1>
+      <p class="mt-4 text-base text-[var(--fg-muted)]">
         The page you requested does not exist.
       </p>
-      <a href="/" class="mt-5 inline-block text-sm text-[var(--fg)] underline underline-offset-4 hover:opacity-75">
+      <a href="/" class="mt-4 inline-block text-base text-[var(--fg)] underline underline-offset-4 hover:opacity-75">
         &larr; Back to posts
       </a>
     </section>

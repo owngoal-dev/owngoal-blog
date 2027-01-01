@@ -28,40 +28,6 @@ function initCodeCopy() {
   }
 }
 
-function initTocScrollSpy() {
-  const tocLinks = [...document.querySelectorAll('[data-toc-link]')];
-  if (!tocLinks.length) return;
-
-  const headingIds = [...new Set(tocLinks.map((link) => link.dataset.tocLink))];
-  const headings = headingIds
-    .map((id) => document.getElementById(id))
-    .filter(Boolean);
-  if (!headings.length) return;
-
-  function setActive(id) {
-    for (const link of tocLinks) {
-      link.classList.toggle('is-active', link.dataset.tocLink === id);
-    }
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]?.target?.id) {
-        setActive(visible[0].target.id);
-      }
-    },
-    { rootMargin: '-12% 0px -75% 0px', threshold: 0 }
-  );
-
-  for (const heading of headings) {
-    observer.observe(heading);
-  }
-  setActive(headings[0].id);
-}
-
 function initLightbox() {
   const dialog = document.querySelector('[data-lightbox-dialog]');
   if (!dialog) return;
@@ -86,5 +52,4 @@ function initLightbox() {
 }
 
 initCodeCopy();
-initTocScrollSpy();
 initLightbox();
