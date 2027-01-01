@@ -136,13 +136,13 @@ export function renderHomePage({ posts, cssFiles, jsFiles }) {
     : '<p class="m-0 text-base text-[var(--fg)]">No published posts yet.</p>';
 
   const bodyHtml = `
-    <section class="max-w-2xl">
+    <section class="mt-8 max-w-2xl">
       <h1 class="font-title text-[clamp(1.5rem,3vw,1.9rem)] leading-[1.15] sm:leading-[1.05] font-semibold tracking-[-0.04em] text-[var(--fg)]">
         Research &amp; Write-ups
       </h1>
     </section>
 
-    <div class="mt-4 grid max-w-2xl gap-4">
+    <div class="mt-16 grid max-w-2xl gap-4">
       ${listHtml}
     </div>
   `;
