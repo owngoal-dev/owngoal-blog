@@ -10,13 +10,13 @@ On iPadOS 27.0 and 27.0.1, an ordinary third-party app on the four A12Z iPad Pro
 
 Fixed: iPadOS 27.2 and 26.7.2 close CVE-2026-114025, the entry bug the chain needs.
 
-<ol class="chain">
-<li>Third-party app <span>HEVC compression session</span></li>
-<li>videocodecd <span>out-of-bounds write, then read and write in the daemon</span></li>
-<li>AppleAVE2 <span>kernel slide, 88-byte write to a chosen address</span></li>
-<li>AGX <span>page lock cleared, one page table entry written</span></li>
-<li>Physical memory <span>any page mapped from user space</span></li>
-</ol>
+<figure class="sk"><div class="sk-paper"><ol class="sk-steps">
+<li><strong>Third-party app</strong> <span>HEVC compression session</span></li>
+<li><strong>videocodecd</strong> <span>out-of-bounds write, then read and write in the daemon</span></li>
+<li><strong>AppleAVE2</strong> <span>kernel slide, 88-byte&nbsp;write to a chosen address</span></li>
+<li><strong>AGX</strong> <span>page lock cleared, one&nbsp;page&nbsp;table entry written</span></li>
+<li class="sk-goal"><strong>Physical memory</strong> <span>any page mapped from user space</span></li>
+</ol></div><figcaption>A third-party app reaches any physical page in five steps, each giving the next one greater access.</figcaption></figure>
 
 ## The way in: videocodecd
 
@@ -52,6 +52,16 @@ memmove((char *)psInfo + 340 + prev, src, bits >> 3);
 - The driver does not limit the count to the 21 descriptors the table holds.
 
 The app sets that field far out of range, so the generated table then starts with a descriptor whose offset is `-2300`. That descriptor copies data chosen by the app over the table.
+
+<figure class="sk"><div class="sk-paper"><div class="sk-mem">
+<ol>
+<li><strong>count</strong> <span>4 bytes</span></li>
+<li><strong>descriptors</strong> <span>336 bytes</span></li>
+<li><code>+340</code> <strong>data area</strong> <span>2,048 bytes</span></li>
+</ol>
+<p><code>prev &lt; 0</code></p>
+<p><code>prev &gt;= 0</code></p>
+</div></div><figcaption>The driver adds <code>prev</code> to the start of the <code>PSInfo</code> data area. A negative <code>prev</code> sends the copy backward, over the descriptors and the count that the loop is still reading.</figcaption></figure>
 
 A negative `prev` makes the destination land inside `PSInfo`, including the table and the count. The copy loop re-reads the count after every `AVE_PSInfo_Make` call and scans the descriptors it finds. A 480-byte payload makes these changes in `pClient`:
 
@@ -99,6 +109,16 @@ The GPU runs four stages: a hook check, a page-table check, a read-only check of
 ### A page table the app can write
 
 EL0 is the unprivileged exception level where the app runs. The chain reserves a 256 MiB anonymous mapping, finds a 32 MiB aligned chunk, and confirms an empty slot pair in the app's level-3 (L3) user page table. A GPU routine writes a self-referencing page table entry (PTE) into the app's own L3 page. An EL0 check confirms that the slot reads back the entry, and EL0 then writes `flags | pa` into the slot, where `flags` are user page permissions and `pa` is any physical address. Mapping a 16 KiB physical page into a free window slot backs physical and kernel read and write.
+
+<figure class="sk"><div class="sk-paper"><div class="sk-pt">
+<div class="sk-card"><strong>The app's L3 page table</strong><ul>
+<li aria-hidden="true"></li>
+<li>points to itself <span>written by the GPU, once</span></li>
+<li><code>flags | pa</code> <span>written by the app</span></li>
+<li aria-hidden="true"></li>
+</ul></div>
+<div class="sk-card sk-goal"><strong>Any physical page</strong><span>16 KiB</span></div>
+</div></div><figcaption>The GPU writes one entry that points back to the app's own L3 page table, so the app can read and write the table. From then on, the app maps any 16 KiB physical page by writing one more entry itself.</figcaption></figure>
 
 PPL does not stop this step because the first entry is written by the GPU into the app's own user L3 page, and EL0 then writes its own L3 page without calling the kernel pmap. The chain never writes kernel text or read-only data and only strips pointer signatures from pointers it reads.
 
