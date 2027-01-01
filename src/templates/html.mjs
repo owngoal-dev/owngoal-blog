@@ -50,6 +50,7 @@ export function renderDocument({
   modifiedTime = null,
   noindex = false,
   showBlogLink = false,
+  centerContent = false,
   cssFiles = [],
   jsFiles = [],
   bodyHtml = '',
@@ -73,6 +74,9 @@ export function renderDocument({
   const jsTags = jsFiles
     .map((src) => `<script type="module" src="${escapeHtml(src)}"></script>`)
     .join('\n    ');
+
+  // The bottom padding equals the header plus the top padding, so the content sits mid-page.
+  const mainLayout = centerContent ? 'flex grow flex-col justify-center pt-8 pb-29' : 'pb-8';
 
   return `<!doctype html>
 <html lang="${escapeHtml(siteConfig.language)}">
@@ -100,10 +104,10 @@ export function renderDocument({
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     ${cssTags}
   </head>
-  <body class="min-h-dvh bg-[var(--bg)] font-sans text-[var(--fg)] antialiased">
+  <body class="flex min-h-dvh flex-col bg-[var(--bg)] font-sans text-[var(--fg)] antialiased">
     <a class="skip-link" href="#main">Skip to content</a>
     ${renderHeader({ showBlogLink })}
-    <main id="main" class="mx-auto w-full max-w-4xl px-6 pb-8">
+    <main id="main" class="mx-auto w-full max-w-4xl px-6 ${mainLayout}">
       ${bodyHtml}
     </main>
     ${jsTags}
@@ -136,13 +140,13 @@ export function renderHomePage({ posts, cssFiles, jsFiles }) {
     : '<p class="m-0 text-base text-[var(--fg)]">No published posts yet.</p>';
 
   const bodyHtml = `
-    <section class="mt-8 max-w-2xl">
+    <section class="max-w-2xl">
       <h1 class="font-title text-[clamp(1.5rem,3vw,1.9rem)] leading-[1.15] sm:leading-[1.05] font-semibold tracking-[-0.04em] text-[var(--fg)]">
         Research &amp; Write-ups
       </h1>
     </section>
 
-    <div class="mt-16 grid max-w-2xl gap-4">
+    <div class="mt-4 grid max-w-2xl gap-4 border-t border-[var(--border)] pt-4">
       ${listHtml}
     </div>
   `;
@@ -151,6 +155,7 @@ export function renderHomePage({ posts, cssFiles, jsFiles }) {
     title: null,
     description: siteConfig.description,
     canonicalUrl: `${siteConfig.url}/`,
+    centerContent: true,
     cssFiles,
     jsFiles,
     bodyHtml,
