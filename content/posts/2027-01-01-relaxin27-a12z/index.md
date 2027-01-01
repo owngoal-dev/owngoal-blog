@@ -30,7 +30,8 @@ The app also places a fake CoreFoundation (the foundation library) string in a s
 
 AppleAVE2 stores the session's HEVC parameter sets in `PSInfo`, a structure inside its kernel client object `pClient`. `PSInfo` starts with a 32-bit descriptor count, followed by 21 16-byte descriptors and a 2,048-byte data area. Each descriptor holds a type, a layer, a signed offset relative to the data area, and a size.
 
-```c title="AVE_PSInfo_Make, simplified"
+```c
+// AVE_PSInfo_Make, simplified
 struct PSDescriptor {
     int32_t eType;
     int32_t layerID;
@@ -69,7 +70,7 @@ The same payload copies the bytes between these destinations onto themselves.
 
 The app leaks 40 bytes starting at `pClient + 48` through the HEVC configuration record (`hvcC`). The driver stores a static kernel pointer there, equal to the constant plus the per-boot kernel slide.
 
-```c title="Kernel slide"
+```c
 slide = leaked - 0xFFFFFFF00ADBFA58
 ```
 

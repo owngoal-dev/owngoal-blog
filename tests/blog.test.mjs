@@ -5,26 +5,23 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   normalizeLanguage,
-  parseCodeMeta,
+  parseHighlightLines,
   renderMarkdown,
 } from '../src/content/markdown.mjs';
 import { loadPosts } from '../src/content/posts.mjs';
 import { renderHomePage, renderPostPage } from '../src/templates/html.mjs';
 import { renderSitemap } from '../src/templates/feeds.mjs';
 
-test('parseCodeMeta parses title and highlighted line ranges', () => {
-  const parsed = parseCodeMeta('title="osfmk/ipc/test.c" {2, 5-7}');
-  assert.equal(parsed.title, 'osfmk/ipc/test.c');
-  assert.deepEqual([...parsed.highlightLines], [2, 5, 6, 7]);
+test('parseHighlightLines parses highlighted line ranges', () => {
+  assert.deepEqual([...parseHighlightLines('{2, 5-7}')], [2, 5, 6, 7]);
+  assert.deepEqual([...parseHighlightLines()], []);
 });
 
 test('normalizeLanguage maps security aliases and falls back safely', () => {
-  assert.deepEqual(normalizeLanguage('arm64'), { display: 'arm64', shikiLang: 'asm' });
-  assert.deepEqual(normalizeLanguage('lldb'), { display: 'lldb', shikiLang: 'bash' });
-  assert.deepEqual(normalizeLanguage('unknownlang'), {
-    display: 'unknownlang',
-    shikiLang: 'text',
-  });
+  assert.equal(normalizeLanguage('arm64'), 'asm');
+  assert.equal(normalizeLanguage('lldb'), 'bash');
+  assert.equal(normalizeLanguage('unknownlang'), 'text');
+  assert.equal(normalizeLanguage(), 'text');
 });
 
 test('renderMarkdown highlights code, extracts TOC, rewrites relative assets, and renders callouts', async () => {
@@ -34,7 +31,7 @@ test('renderMarkdown highlights code, extracts TOC, rewrites relative assets, an
 > [!VULN]
 > Heap buffer overflow in parser.
 
-\`\`\`c title="bug.c" {2}
+\`\`\`c {2}
 int main(void) {
   return 0;
 }
@@ -52,7 +49,7 @@ int main(void) {
     ['root-cause', 'diagram']
   );
   assert.match(html, /class="callout callout-vuln"/);
-  assert.match(html, /class="code-block-title">bug\.c</);
+  assert.match(html, /<pre class="shiki/);
   assert.match(html, /code-line-highlight/);
   assert.match(html, /src="\/posts\/demo-bug\/heap\.svg"/);
   assert.match(html, /<figcaption>Heap layout<\/figcaption>/);

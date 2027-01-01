@@ -120,7 +120,7 @@ function renderPostListItem(post) {
   return `
     <article>
       <a href="${escapeHtml(post.urlPath)}" class="group flex items-baseline gap-4 py-4 no-underline">
-        <h2 class="min-w-0 flex-1 font-mono text-base font-semibold tracking-tight text-[var(--fg)] group-hover:opacity-70">
+        <h2 class="min-w-0 flex-1 font-title text-base font-semibold tracking-tight text-[var(--fg)] group-hover:opacity-70">
           ${escapeHtml(post.title)}
         </h2>
         ${post.draft ? renderBadge('DRAFT', 'meta-pill-draft') : ''}
@@ -137,10 +137,10 @@ export function renderHomePage({ posts, cssFiles, jsFiles }) {
 
   const bodyHtml = `
     <section class="max-w-2xl pb-4">
-      <h1 class="font-mono text-[clamp(1.5rem,3vw,1.9rem)] leading-tight font-semibold tracking-[-0.04em] text-[var(--fg)]">
+      <h1 class="font-title text-[clamp(1.5rem,3vw,1.9rem)] leading-tight font-semibold tracking-[-0.04em] text-[var(--fg)]">
         Research &amp; Write-ups
       </h1>
-      <p class="mt-4 font-mono text-base leading-relaxed text-[var(--fg-muted)]">
+      <p class="mt-4 font-title text-base leading-relaxed text-[var(--fg-muted)]">
         ${escapeHtml(siteConfig.description)}
       </p>
     </section>
@@ -184,7 +184,7 @@ export function renderPostPage({ post, prevPost, nextPost, cssFiles, jsFiles }) 
       <div class="max-w-2xl">
         <article class="min-w-0">
           <header>
-            <h1 class="font-mono text-[clamp(1.5rem,3.2vw,2rem)] leading-[1.2] font-semibold tracking-[-0.04em] text-balance text-[var(--fg)]">
+            <h1 class="font-title text-[clamp(1.5rem,3.2vw,2rem)] leading-[1.2] font-semibold tracking-[-0.04em] text-balance text-[var(--fg)]">
               ${escapeHtml(post.title)}
             </h1>
           </header>

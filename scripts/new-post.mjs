@@ -47,7 +47,7 @@ Describe the target component, attack surface, and relevant internals.
 > [!VULN]
 > Summarize the core bug primitive in two or three lines.
 
-\`\`\`c title="vulnerable.c"
+\`\`\`c
 // Minimal vulnerable excerpt
 \`\`\`
 

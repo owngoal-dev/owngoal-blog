@@ -35,9 +35,9 @@ draft: true                    # visible in pnpm dev, excluded from pnpm build
 
 ### Markdown Features
 
-- **Shiki dual-theme code blocks** with optional filename/title and highlighted lines:
+- **Shiki dual-theme code blocks** with optional highlighted lines:
   ````markdown
-  ```c title="xnu/bsd/kern/example.c" {3,7-9}
+  ```c {3,7-9}
   // code here
   ```
   ````
