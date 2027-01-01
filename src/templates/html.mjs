@@ -140,9 +140,6 @@ export function renderHomePage({ posts, cssFiles, jsFiles }) {
       <h1 class="font-title text-[clamp(1.5rem,3vw,1.9rem)] leading-[1.15] sm:leading-[1.05] font-semibold tracking-[-0.04em] text-[var(--fg)]">
         Research &amp; Write-ups
       </h1>
-      <p class="mt-4 text-base leading-[var(--leading)] text-[var(--fg)]">
-        ${escapeHtml(siteConfig.description)}
-      </p>
     </section>
 
     <div class="mt-4 grid max-w-2xl gap-4">
