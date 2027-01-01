@@ -184,7 +184,7 @@ export function renderPostPage({ post, prevPost, nextPost, cssFiles, jsFiles }) 
       <div class="max-w-2xl">
         <article class="min-w-0">
           <header>
-            <h1 class="font-title text-[clamp(1.5rem,3.2vw,2rem)] leading-[1.2] font-semibold tracking-[-0.04em] text-balance text-[var(--fg)]">
+            <h1 class="text-[clamp(1.5rem,3.2vw,2rem)] leading-[1.2] font-bold tracking-[-0.02em] text-balance text-[var(--fg)]">
               ${escapeHtml(post.title)}
             </h1>
           </header>
