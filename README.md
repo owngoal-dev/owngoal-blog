@@ -11,7 +11,8 @@ pnpm run build      # production static build into dist/ (excludes drafts)
 pnpm run preview    # preview dist/ locally with Cloudflare Pages runtime
 pnpm test           # run unit tests
 pnpm run new "Title of Write-up"  # scaffold a new draft write-up folder
-pnpm run deploy     # build and deploy dist/ to Cloudflare Pages
+pnpm run deploy     # build and deploy dist/ to blog.owngoal.dev
+pnpm run deploy:debug  # build with drafts and deploy to the debug site
 ```
 
 ## Authoring Write-ups
@@ -52,4 +53,11 @@ Static assets are deployed from `dist/` to `https://blog.owngoal.dev` via `wrang
 pnpm run deploy
 ```
 
-GitHub Actions (`.github/workflows/deploy.yml`) deploys automatically on push to `main` using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+GitHub Actions uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`:
+
+- **Debug** (`ci.yml`): every push to `main` uploads all posts, drafts included, to the separate `owngoal-blog-debug` Worker on `workers.dev`. The site is public but marked `noindex`.
+- **Final** (`deploy.yml`): `https://blog.owngoal.dev` changes only when someone runs the **Deploy final** workflow on `main`.
+
+```bash
+gh workflow run deploy.yml --repo owngoal-dev/owngoal-blog
+```
