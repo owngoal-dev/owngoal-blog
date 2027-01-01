@@ -2,7 +2,7 @@ import path from 'node:path';
 import { rspack } from '@rspack/core';
 import { BlogSsgPlugin } from './scripts/blog-ssg-plugin.mjs';
 
-export default (_env, argv) => {
+export default (env, argv) => {
   const isDev = argv?.mode === 'development';
 
   return {
@@ -58,7 +58,7 @@ export default (_env, argv) => {
       }),
       new BlogSsgPlugin({
         postsDir: path.resolve('content/posts'),
-        includeDrafts: isDev,
+        includeDrafts: isDev || Boolean(env?.drafts),
       }),
     ],
     optimization: {

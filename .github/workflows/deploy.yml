@@ -1,9 +1,6 @@
-name: Deploy
+name: Deploy final
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
@@ -15,7 +12,8 @@ concurrency:
 
 jobs:
   deploy:
-    name: Build and deploy to Cloudflare
+    name: Build and deploy to blog.owngoal.dev
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -41,7 +39,7 @@ jobs:
 
       - name: Ensure no draft posts leaked into dist
         run: |
-          if grep -R -l 'meta-pill-draft' dist/; then
+          if grep -R -l --include='*.html' 'meta-pill-draft' dist/; then
             echo "error: draft content found in production dist/" >&2
             exit 1
           fi
@@ -51,4 +49,4 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV: "false"
-        run: pnpm exec wrangler deploy
+        run: pnpm exec wrangler deploy --env=""

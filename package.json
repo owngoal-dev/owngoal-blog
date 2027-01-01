@@ -7,8 +7,10 @@
   "scripts": {
     "dev": "rspack serve --mode development",
     "build": "rspack build --mode production",
+    "build:debug": "rspack build --mode production --env drafts && node scripts/mark-debug-build.mjs",
     "preview": "wrangler dev",
-    "deploy": "pnpm run build && wrangler deploy",
+    "deploy": "pnpm run build && wrangler deploy --env=\"\"",
+    "deploy:debug": "pnpm run build:debug && wrangler deploy --env debug",
     "new": "node scripts/new-post.mjs",
     "test": "node --test tests/*.test.mjs"
   },

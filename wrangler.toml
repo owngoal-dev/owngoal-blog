@@ -10,3 +10,9 @@ routes = [
 [assets]
 directory = "./dist"
 not_found_handling = "404-page"
+
+# Debug pages with drafts, on workers.dev only. Never serves blog.owngoal.dev.
+[env.debug]
+name = "owngoal-blog-debug"
+workers_dev = true
+routes = []
