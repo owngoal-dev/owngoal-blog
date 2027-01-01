@@ -6,11 +6,7 @@ import rehypeRaw from 'rehype-raw';
 import rehypeSlug from 'rehype-slug';
 import rehypeStringify from 'rehype-stringify';
 import { createHighlighter } from 'shiki';
-
-const SHIKI_THEMES = {
-  light: 'github-light',
-  dark: 'github-dark-default',
-};
+import { CODE_THEMES } from './code-themes.mjs';
 
 const BUNDLED_LANGS = [
   'asm',
@@ -85,7 +81,7 @@ let highlighterPromise;
 function getHighlighter() {
   if (!highlighterPromise) {
     highlighterPromise = createHighlighter({
-      themes: [SHIKI_THEMES.light, SHIKI_THEMES.dark],
+      themes: [CODE_THEMES.light, CODE_THEMES.dark],
       langs: BUNDLED_LANGS,
     });
   }
@@ -94,21 +90,11 @@ function getHighlighter() {
 
 export function normalizeLanguage(rawLang = '') {
   const cleaned = String(rawLang).trim().toLowerCase();
-  if (!cleaned) return { display: 'text', shikiLang: 'text' };
   const mapped = LANG_ALIASES[cleaned] || cleaned;
-  const shikiLang = BUNDLED_LANGS.includes(mapped) ? mapped : 'text';
-  return { display: cleaned, shikiLang };
+  return BUNDLED_LANGS.includes(mapped) ? mapped : 'text';
 }
 
-export function parseCodeMeta(meta = '') {
-  if (!meta) return { title: null, highlightLines: new Set() };
-
-  let title = null;
-  const titleMatch = meta.match(/(?:title|file)=(?:"([^"]+)"|'([^']+)'|(\S+))/);
-  if (titleMatch) {
-    title = titleMatch[1] || titleMatch[2] || titleMatch[3] || null;
-  }
-
+export function parseHighlightLines(meta = '') {
   const highlightLines = new Set();
   const rangeMatch = meta.match(/\{([0-9,\s-]+)\}/);
   if (rangeMatch) {
@@ -133,7 +119,7 @@ export function parseCodeMeta(meta = '') {
     }
   }
 
-  return { title, highlightLines };
+  return highlightLines;
 }
 
 function getNodeText(node) {
@@ -380,7 +366,7 @@ function rehypeShikiCode(highlighter) {
         : [];
       const langClass = classNames.find((cls) => String(cls).startsWith('language-'));
       const rawLang = langClass ? String(langClass).slice('language-'.length) : '';
-      const { display, shikiLang } = normalizeLanguage(rawLang);
+      const lang = normalizeLanguage(rawLang);
 
       const metaString =
         codeEl.properties?.['data-meta'] ||
@@ -388,12 +374,12 @@ function rehypeShikiCode(highlighter) {
         codeEl.data?.meta ||
         codeEl.properties?.metastring ||
         '';
-      const { title, highlightLines } = parseCodeMeta(metaString);
+      const highlightLines = parseHighlightLines(metaString);
       const rawCode = getNodeText(codeEl).replace(/\n$/, '');
 
       const hast = highlighter.codeToHast(rawCode, {
-        lang: shikiLang,
-        themes: SHIKI_THEMES,
+        lang,
+        themes: CODE_THEMES,
         defaultColor: false,
         transformers: [
           {
@@ -411,57 +397,7 @@ function rehypeShikiCode(highlighter) {
       );
       if (!shikiPre) return;
 
-      const headerChildren = [];
-      if (title) {
-        headerChildren.push({
-          type: 'element',
-          tagName: 'span',
-          properties: { className: ['code-block-title'] },
-          children: [{ type: 'text', value: title }],
-        });
-      }
-      headerChildren.push({
-        type: 'element',
-        tagName: 'span',
-        properties: { className: ['code-block-lang'] },
-        children: [{ type: 'text', value: display }],
-      });
-
-      parent.children[index] = {
-        type: 'element',
-        tagName: 'div',
-        properties: {
-          className: ['code-block'],
-          'data-lang': display,
-        },
-        children: [
-          {
-            type: 'element',
-            tagName: 'div',
-            properties: { className: ['code-block-header'] },
-            children: [
-              {
-                type: 'element',
-                tagName: 'div',
-                properties: { className: ['code-block-meta'] },
-                children: headerChildren,
-              },
-              {
-                type: 'element',
-                tagName: 'button',
-                properties: {
-                  type: 'button',
-                  className: ['code-copy-btn'],
-                  'data-copy-code': '',
-                  'aria-label': 'Copy code to clipboard',
-                },
-                children: [{ type: 'text', value: 'Copy' }],
-              },
-            ],
-          },
-          shikiPre,
-        ],
-      };
+      parent.children[index] = shikiPre;
 
       return 'skip';
     });
