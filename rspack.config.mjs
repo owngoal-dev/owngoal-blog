@@ -13,8 +13,8 @@ export default (env, argv) => {
     output: {
       path: path.resolve('dist'),
       publicPath: '/',
-      filename: isDev ? 'assets/[name].js' : 'assets/[name]-[contenthash:8].js',
-      cssFilename: isDev ? 'assets/[name].css' : 'assets/[name]-[contenthash:8].css',
+      filename: isDev ? 'assets/[name].js' : 'assets/[name]-[contenthash:10].js',
+      cssFilename: isDev ? 'assets/[name].css' : 'assets/[name]-[contenthash:10].css',
       clean: true,
     },
     devtool: false,
@@ -47,7 +47,7 @@ export default (env, argv) => {
           test: /\.(woff2?|ttf|otf)$/,
           type: 'asset/resource',
           generator: {
-            filename: 'assets/[name]-[contenthash:8][ext]',
+            filename: 'assets/[name]-[contenthash:10][ext]',
           },
         },
       ],
